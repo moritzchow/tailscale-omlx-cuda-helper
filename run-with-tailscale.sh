@@ -20,4 +20,8 @@ if [[ -n "${OMLX_PAIR_TARGET:-}" ]]; then
   HELPER_ARGS+=(--no-mdns --pair "${OMLX_PAIR_TARGET}")
 fi
 
+# Route outbound connections through Tailscale SOCKS5 proxy (best-effort)
+export ALL_PROXY="${ALL_PROXY:-socks5h://127.0.0.1:1055}"
+export NO_PROXY="${NO_PROXY:-127.0.0.1,localhost}"
+
 exec omlx-cuda-helper "${HELPER_ARGS[@]}"
