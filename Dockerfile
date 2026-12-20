@@ -3,14 +3,17 @@ FROM jundot/omlx-cuda-helper:latest
 
 SHELL ["/bin/bash", "-lc"]
 
-# Install Tailscale stable for Ubuntu 24.04 (noble) at build time
+# Install Tailscale stable for the Ubuntu release used by the base image
 RUN apt-get update && apt-get install -y --no-install-recommends \
       ca-certificates curl gnupg \
-    && install -d -m 0755 /etc/apt/keyrings \
-    && curl -fsSL https://pkgs.tailscale.com/stable/ubuntu/noble.noarmor.gpg \
-      -o /etc/apt/keyrings/tailscale-archive-keyring.gpg \
-    && curl -fsSL https://pkgs.tailscale.com/stable/ubuntu/noble.tailscale-keyring.list \
-      -o /etc/apt/sources.list.d/tailscale.list \
+    && . /etc/os-release \
+    && test "$ID" = ubuntu \
+    && test -n "$VERSION_CODENAME" \
+    && install -d -m 0755 /usr/share/keyrings \
+    && curl -fsSL "https://pkgs.tailscale.com/stable/ubuntu/${VERSION_CODENAME}.noarmor.gpg" \
+      -o /usr/share/keyrings/tailscale-archive-keyring.gpg \
+    && printf 'deb [signed-by=/usr/share/keyrings/tailscale-archive-keyring.gpg] https://pkgs.tailscale.com/stable/ubuntu %s main\n' "$VERSION_CODENAME" \
+      > /etc/apt/sources.list.d/tailscale.list \
     && apt-get update \
     && apt-get install -y --no-install-recommends tailscale \
     && rm -rf /var/lib/apt/lists/*
