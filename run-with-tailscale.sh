@@ -24,4 +24,13 @@ fi
 export ALL_PROXY="${ALL_PROXY:-socks5h://127.0.0.1:1055}"
 export NO_PROXY="${NO_PROXY:-127.0.0.1,localhost}"
 
-exec omlx-cuda-helper "${HELPER_ARGS[@]}"
+# proxychains config to force TCP connects through tailscaled SOCKS5
+cat >/etc/proxychains4.conf <<'EOF'
+strict_chain
+proxy_dns
+[ProxyList]
+socks5 127.0.0.1 1055
+EOF
+
+exec proxychains4 -f /etc/proxychains4.conf omlx-cuda-helper "${HELPER_ARGS[@]}"
+
