@@ -18,6 +18,10 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
     && apt-get install -y --no-install-recommends tailscale \
     && rm -rf /var/lib/apt/lists/*
 
+# Install proxychains for SOCKS5 wrapping (userspace; no NET_ADMIN needed)
+RUN apt-get update && apt-get install -y --no-install-recommends proxychains4 \
+  && rm -rf /var/lib/apt/lists/*
+
 COPY run-with-tailscale.sh /opt/run-with-tailscale.sh
 RUN chmod +x /opt/run-with-tailscale.sh
 
